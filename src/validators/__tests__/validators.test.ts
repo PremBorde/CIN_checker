@@ -41,7 +41,7 @@ describe('constants', () => {
     expect(STATE_CODES.UT.name).toBe('Uttarakhand');
   });
 
-  it('contains the 12 documented company type codes', () => {
+  it('contains the 13 documented company type codes', () => {
     const expected = [
       'FLC',
       'FTC',
@@ -51,6 +51,7 @@ describe('constants', () => {
       'NPL',
       'OPC',
       'PLC',
+      'PLN',
       'PTC',
       'SGC',
       'ULL',

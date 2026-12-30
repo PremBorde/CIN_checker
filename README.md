@@ -33,12 +33,27 @@
 
 CIN &amp; LLPIN Checker is a pure client-side React + TypeScript web application built for chartered accountants, corporate lawyers, and business owners who need to inspect lists of Indian company and LLP identifiers quickly without uploading data to a server.
 
-> **Important scope note:** This tool performs **format and encoded-field validation only**. Every result reports `registryVerified: false`. It does **not** connect to the Ministry of Corporate Affairs (MCA) registry and never claims that an identifier is “MCA verified,” that a company exists, or that an entity is currently active.
+> **Important scope note:** Structural validation checks **format and encoded fields only** (`registryVerified: false` on every result). For **Maharashtra** identifiers, the app also performs an optional client-side lookup against a local **2026-12-30 MCA CSV snapshot** (`555,592` records) and clearly labels every result as a snapshot match—never as a live MCA query.
+
+## Maharashtra MCA Snapshot Lookup (Static Hash Sharding)
+
+To support real entity lookups on a **100% static Vercel deployment with zero backend or database**:
+
+- **Source CSVs (kept local, gitignored):** `company_master_data_2026-12-30.csv` (`384,709` rows, `126.5 MB`) and `llp_master_data_2026-12-30.csv` (`170,883` rows, `37.0 MB`) — **100% of rows indexed, `0` skipped**.
+- **Pre-processing ([`scripts/build-mca-index.mjs`](./scripts/build-mca-index.mjs)):** Drops bulky/redundant columns (full street addresses, capital amounts, repeated state string) and stores compact JSON tuples (`67.33 MB` total across 200 files).
+- **Uniform hash sharding:** Partitions records into `100` shards per dataset (`public/data/cin/00.json`–`99.json` and `public/data/llp/00.json`–`99.json`) by the **last 2 digits** of the CIN/LLPIN.
+- **Lazy loading + in-memory cache ([`src/utils/mcaSnapshotLookup.ts`](./src/utils/mcaSnapshotLookup.ts)):** When checking or expanding a row, the browser fetches **only that single shard** (~30–110 KB gzipped), performs an `O(1)` lookup, and caches it in a `Map`. Non-Maharashtra CINs skip fetching and clearly display *Outside Maharashtra snapshot scope*.
+
+To rebuild the shards from updated local CSVs:
+
+```bash
+node scripts/build-mca-index.mjs
+```
 
 ## Features & UX
 
 - **Bulk chunked processing:** Handles 5,000+ lines using non-blocking chunked execution with a live progress indicator and a **Stop** control.
-- **Structured input editor:** Synced monospace line-number gutter, live line count, one-click clipboard **Paste** button (with graceful fallback), sample presets (`Valid mix`, `2026 codes`, `Errors & edge cases`, `LLPINs`), and `Ctrl+Enter` / `Cmd+Enter` shortcut to run checks.
+- **Structured input editor:** Synced monospace line-number gutter, live line count, one-click clipboard **Paste** button (with graceful fallback), outlined **Try with samples** buttons (`MH Real Data`, `Valid CINs`, `LLPINs`, `Mixed Identifiers`, `Edge Cases`), and `Ctrl+Enter` / `Cmd+Enter` shortcut to run checks.
 - **Input normalization:** Trims leading/trailing whitespace and uppercases ASCII letters while preserving `originalInput` and original 1-indexed line numbers across skipped blank lines. Internal spaces and punctuation are never silently stripped.
 - **Inline error & warning clarity:** Highlights exact invalid character spans inline (`<mark>`), reports each error with position, found value, and expected rule, and flags duplicate entries with a reference to the first occurrence.
 - **Filter tabs & pagination:** Filter results by `All`, `Valid`, `Invalid`, `Warnings`, or `Duplicates` with live counts and accessible `aria-pressed` states, paginated at 100 rows per page.
@@ -61,7 +76,13 @@ Validation logic lives in pure TypeScript modules under `src/validators/`, `src/
 ```text
 CIN_Checker_react/
 ├── public/
+│   ├── data/
+│   │   ├── cin/00.json–99.json
+│   │   ├── llp/00.json–99.json
+│   │   └── meta.json
 │   └── favicon.svg
+├── scripts/
+│   └── build-mca-index.mjs
 ├── src/
 │   ├── assets/
 │   │   └── city.svg
@@ -82,7 +103,8 @@ CIN_Checker_react/
 │   │   └── validation.ts
 │   ├── utils/
 │   │   ├── csvExport.ts
-│   │   └── inputProcessor.ts
+│   │   ├── inputProcessor.ts
+│   │   └── mcaSnapshotLookup.ts
 │   ├── validators/
 │   │   ├── __tests__/
 │   │   │   └── validators.test.ts
@@ -169,6 +191,7 @@ Example: `AAB-1234`
 | `PTC` | Private limited company |
 | `PLC` | Public limited company |
 | `OPC` | One Person Company |
+| `PLN` | Public limited Nidhi company *(confirmed across 3,001 Maharashtra MCA rows)* |
 | `GOI` | Central government company |
 | `SGC` | State government company |
 | `NPL` | Not-for-profit (Section 8) company |

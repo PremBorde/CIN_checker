@@ -1,6 +1,13 @@
-export type SamplePresetKey = 'valid' | 'llpin' | 'mixed' | 'edge';
+export type SamplePresetKey = 'valid' | 'llpin' | 'mixed' | 'edge' | 'mhReal';
 
 export const SAMPLE_PRESETS: Readonly<Record<SamplePresetKey, string>> = {
+  mhReal: [
+    'U92100MH2022PTC389835',
+    'U65999MH2022PLN389836',
+    'U74999PN2022OPC214448',
+    'ABC-9673',
+    'ABC-9680',
+  ].join('\n'),
   valid: [
     'L17110MH1973PLC019786',
     'L85110KA1981PLC013115',
@@ -58,6 +65,7 @@ export const EXAMPLE_BATCH = [
 ].join('\n');
 
 export const SAMPLE_LABELS: ReadonlyArray<{ key: SamplePresetKey; label: string }> = [
+  { key: 'mhReal', label: 'MH Real Data' },
   { key: 'valid', label: 'Valid CINs' },
   { key: 'llpin', label: 'LLPINs' },
   { key: 'mixed', label: 'Mixed Identifiers' },

@@ -1,9 +1,13 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   formatIssueMessage,
   type BatchResult,
   type IdentifierResult,
 } from '../types/validation';
+import {
+  lookupMcaSnapshot,
+  type McaLookupResult,
+} from '../utils/mcaSnapshotLookup';
 import { DownloadIcon, StatusIcon } from './Icons';
 import { ResultDetails } from './ResultDetails';
 
@@ -198,6 +202,7 @@ export function ResultsTable({
   onCopyText,
 }: ResultsTableProps) {
   const [summaryCopied, setSummaryCopied] = useState(false);
+  const [snapshots, setSnapshots] = useState<Record<string, McaLookupResult>>({});
 
   const filteredItems = useMemo(() => {
     if (!results) return [];
@@ -227,6 +232,39 @@ export function ResultsTable({
   const startIdx = (safePage - 1) * pageSize;
   const endIdx = Math.min(startIdx + pageSize, totalFiltered);
   const pageItems = filteredItems.slice(startIdx, endIdx);
+
+  useEffect(() => {
+    let active = true;
+    const eligible = pageItems.filter(
+      (item) =>
+        (item.kind === 'CIN' && item.normalizedInput.length === 21) ||
+        (item.kind === 'LLPIN' && /^[A-Z]{3}-\d{4}$/.test(item.normalizedInput)),
+    );
+    if (eligible.length === 0) return;
+
+    const toFetch = eligible.filter((item) => !(item.normalizedInput in snapshots));
+    if (toFetch.length === 0) return;
+
+    void Promise.all(
+      toFetch.map(async (item) => {
+        const res = await lookupMcaSnapshot(item);
+        return [item.normalizedInput, res] as const;
+      }),
+    ).then((entries) => {
+      if (!active) return;
+      const updates: Record<string, McaLookupResult> = {};
+      for (const [id, res] of entries) {
+        if (res) updates[id] = res;
+      }
+      if (Object.keys(updates).length > 0) {
+        setSnapshots((prev) => ({ ...prev, ...updates }));
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [pageItems, snapshots]);
 
   const handleCopySummaryClick = async () => {
     if (!filteredItems.length) return;
@@ -314,6 +352,13 @@ export function ResultsTable({
         )}
       </div>
 
+      {hasResults && (
+        <p className="text-[12.5px] text-[#607372]" style={{ margin: '0 0 10px' }}>
+          Real entity lookup currently covers Maharashtra (2026-12-30 snapshot).
+          Other states show format checks only.
+        </p>
+      )}
+
       {allWrong && (
         <div id="all-wrong-banner" className="all-wrong" role="status">
           <strong>None of the pasted numbers matched a valid format.</strong>
@@ -385,6 +430,29 @@ export function ResultsTable({
                             Cleaned from: {rawTrimmed}
                           </span>
                         )}
+
+                        {(() => {
+                          const snap = snapshots[item.normalizedInput];
+                          if (!snap || snap.state !== 'matched') return null;
+                          return (
+                            <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] leading-snug text-[#54666a]">
+                              <span className="font-medium text-[#142f30]">
+                                {snap.record.name}
+                              </span>
+                              {snap.record.status && (
+                                <span
+                                  className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10.5px] font-semibold ${
+                                    snap.record.status.toLowerCase() === 'active'
+                                      ? 'bg-[#e2f6eb] text-[#067450]'
+                                      : 'bg-[#fef3c7] text-[#92400e]'
+                                  }`}
+                                >
+                                  {snap.record.status}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })()}
 
                         {!isExpanded && item.errors.length > 0 && (
                           <span className="id-error-preview">

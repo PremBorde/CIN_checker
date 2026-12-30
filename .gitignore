@@ -24,3 +24,6 @@ pnpm-debug.log*
 
 # Test coverage
 coverage/
+
+# Large raw MCA master CSV snapshots (kept local; indexed into public/data/)
+/*.csv

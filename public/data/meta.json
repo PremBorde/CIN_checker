@@ -1,0 +1,24 @@
+{
+  "snapshotDate": "2026-12-30",
+  "scope": "Maharashtra",
+  "companyCount": 384709,
+  "llpCount": 170883,
+  "cinShards": 100,
+  "llpShards": 100,
+  "cinFormat": [
+    "name",
+    "status",
+    "regDate",
+    "roc",
+    "category",
+    "class",
+    "listing"
+  ],
+  "llpFormat": [
+    "name",
+    "status",
+    "regDate",
+    "roc",
+    "district"
+  ]
+}

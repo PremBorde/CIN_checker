@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   formatIssueMessage,
   type IdentifierResult,
 } from '../types/validation';
+import {
+  lookupMcaSnapshot,
+  type McaLookupResult,
+} from '../utils/mcaSnapshotLookup';
 
 interface ResultDetailsProps {
   item: IdentifierResult;
@@ -39,6 +43,32 @@ function getSegmentIssueState(
 
 export function ResultDetails({ item, onCopy }: ResultDetailsProps) {
   const [copied, setCopied] = useState(false);
+  const [snapshot, setSnapshot] = useState<McaLookupResult | null>(null);
+  const [loadingSnapshot, setLoadingSnapshot] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const eligible =
+      (item.kind === 'CIN' && item.normalizedInput.length === 21) ||
+      (item.kind === 'LLPIN' && /^[A-Z]{3}-\d{4}$/.test(item.normalizedInput));
+
+    if (!eligible) {
+      setSnapshot(null);
+      setLoadingSnapshot(false);
+      return;
+    }
+
+    setLoadingSnapshot(true);
+    void lookupMcaSnapshot(item).then((res) => {
+      if (!active) return;
+      setSnapshot(res);
+      setLoadingSnapshot(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [item]);
 
   const handleCopy = async () => {
     if (!item.normalizedInput) return;
@@ -167,6 +197,87 @@ export function ResultDetails({ item, onCopy }: ResultDetailsProps) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {(loadingSnapshot || snapshot) && (
+        <div
+          className="mt-3 rounded-[8px] border border-[#d7e1de] bg-white px-3.5 py-2.5 text-[13px]"
+          aria-live="polite"
+        >
+          {loadingSnapshot && (
+            <span className="text-[#607372]">
+              Checking Maharashtra MCA snapshot…
+            </span>
+          )}
+
+          {!loadingSnapshot && snapshot?.state === 'matched' && (
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-[#142f30]">
+                  {snapshot.record.name}
+                </span>
+                <span className="inline-flex items-center rounded-full bg-[#e2f6eb] px-2.5 py-0.5 text-[11px] font-semibold text-[#067450]">
+                  {snapshot.record.status || 'In snapshot'}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#54666a]">
+                {snapshot.record.regDate && (
+                  <span>
+                    <strong className="font-medium text-[#142f30]">Registered:</strong>{' '}
+                    {snapshot.record.regDate}
+                  </span>
+                )}
+                {snapshot.record.roc && (
+                  <span>
+                    <strong className="font-medium text-[#142f30]">ROC:</strong>{' '}
+                    {snapshot.record.roc}
+                  </span>
+                )}
+                {snapshot.record.kind === 'CIN' && snapshot.record.companyClass && (
+                  <span>
+                    <strong className="font-medium text-[#142f30]">Class:</strong>{' '}
+                    {snapshot.record.companyClass}
+                  </span>
+                )}
+                {snapshot.record.kind === 'CIN' && snapshot.record.listing && (
+                  <span>
+                    <strong className="font-medium text-[#142f30]">Listing:</strong>{' '}
+                    {snapshot.record.listing}
+                  </span>
+                )}
+                {snapshot.record.kind === 'LLPIN' && snapshot.record.district && (
+                  <span>
+                    <strong className="font-medium text-[#142f30]">District:</strong>{' '}
+                    {snapshot.record.district}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-[#607372]" style={{ margin: 0 }}>
+                Source: Maharashtra MCA CSV snapshot ({snapshot.snapshotDate}) — not a live MCA query.
+              </p>
+            </div>
+          )}
+
+          {!loadingSnapshot && snapshot?.state === 'not-found-mh' && (
+            <span className="text-[#54666a]">
+              Not found in the Maharashtra MCA snapshot ({snapshot.snapshotDate}).
+              This does not prove the entity does not exist.
+            </span>
+          )}
+
+          {!loadingSnapshot && snapshot?.state === 'outside-scope' && (
+            <span className="text-[#54666a]">
+              Outside Maharashtra snapshot scope (state code{' '}
+              <code>{snapshot.stateCode}</code>). Current CSV data covers Maharashtra only.
+            </span>
+          )}
+
+          {!loadingSnapshot && snapshot?.state === 'unavailable' && (
+            <span className="text-[#607372]">
+              Snapshot data unavailable in this environment. Format check shown above.
+            </span>
+          )}
         </div>
       )}
     </div>
