@@ -5,6 +5,44 @@
   var CHUNK_THRESHOLD = 400;
   var CHUNK_SIZE = 250;
 
+  var SAMPLES = {
+    valid: [
+      'L17110MH1973PLC019786',
+      'L85110KA1981PLC013115',
+      'U72900MH2016PTC281055',
+      'U62011UW2026PTC200001',
+      'AAA-1234'
+    ].join('\n'),
+    codes2026: [
+      'U62011UW2026PTC200001',
+      'U62011DC2026PTC100001',
+      'U62011MR2026PTC100002',
+      'U62011ME2026PTC100003',
+      'U62011WR2026PTC100004',
+      'U62011UW2024PTC200001'
+    ].join('\n'),
+    edge: [
+      '  l17110mh1973plc019786,  ',
+      'L17110XX1973PLC019786',
+      'L17110MH2091PLC019786',
+      'L17110MH1973ABC019786',
+      'L17110MH1973PLC01978',
+      'L17110MH2020PTC019786',
+      'U17110MH2020PLC000000',
+      'AAA1234',
+      'F01234',
+      'L17110MH1973PLC019786'
+    ].join('\n'),
+    llpin: [
+      'AAA-1234',
+      'AAZ-9876',
+      '  abc-0042, ',
+      'AAA1234',
+      'AA-1234',
+      'AAA-1234'
+    ].join('\n')
+  };
+
   var EXAMPLE_LIST = [
     'L17110MH1973PLC019786',
     'L85110KA1981PLC013115',
@@ -20,6 +58,197 @@
     'F01234'
   ].join('\n');
 
+  var EXPLORER_EXAMPLES = {
+    listed: {
+      isLlpin: false,
+      segments: [
+        {
+          code: 'L',
+          pos: 'Position 1',
+          name: 'Listing',
+          meaning: 'Listed company (shares traded on a stock exchange).',
+          rule: 'Must be L (listed) or U (unlisted).',
+          example: 'L, U'
+        },
+        {
+          code: '17110',
+          pos: 'Positions 2–6',
+          name: 'Industry code',
+          meaning: '5-digit NIC economic activity classification code.',
+          rule: 'Must be exactly 5 digits (0–9).',
+          example: '17110, 72900, 85110'
+        },
+        {
+          code: 'MH',
+          pos: 'Positions 7–8',
+          name: 'State / Registrar',
+          meaning: 'Maharashtra (Registrar of Companies code).',
+          rule: 'Valid Indian state, UT, or registrar code (incl. PN, TZ, and 2026 codes).',
+          example: 'MH, KA, DL, UW'
+        },
+        {
+          code: '1973',
+          pos: 'Positions 9–12',
+          name: 'Year',
+          meaning: 'Year the company was incorporated (1973).',
+          rule: '4 digits from 1850 up to the current year.',
+          example: '1973, 2016, 2026'
+        },
+        {
+          code: 'PLC',
+          pos: 'Positions 13–15',
+          name: 'Company type',
+          meaning: 'Public limited company.',
+          rule: 'One of the 12 company category codes (PTC, PLC, OPC, GOI, SGC, etc.).',
+          example: 'PLC, PTC, OPC, NPL'
+        },
+        {
+          code: '019786',
+          pos: 'Positions 16–21',
+          name: 'Serial number',
+          meaning: '6-digit registration sequence number assigned by the ROC.',
+          rule: 'Must be 6 digits. All zeros (000000) triggers a warning.',
+          example: '019786, 281055'
+        }
+      ]
+    },
+    unlisted: {
+      isLlpin: false,
+      segments: [
+        {
+          code: 'U',
+          pos: 'Position 1',
+          name: 'Listing',
+          meaning: 'Unlisted company (not traded on a stock exchange).',
+          rule: 'Must be L (listed) or U (unlisted).',
+          example: 'U, L'
+        },
+        {
+          code: '72900',
+          pos: 'Positions 2–6',
+          name: 'Industry code',
+          meaning: '5-digit industry activity code.',
+          rule: 'Must be exactly 5 digits (0–9).',
+          example: '72900, 62011'
+        },
+        {
+          code: 'MH',
+          pos: 'Positions 7–8',
+          name: 'State / Registrar',
+          meaning: 'Maharashtra.',
+          rule: 'Valid Indian state, UT, or registrar code.',
+          example: 'MH, KA, TN'
+        },
+        {
+          code: '2016',
+          pos: 'Positions 9–12',
+          name: 'Year',
+          meaning: 'Year the company was incorporated (2016).',
+          rule: '4 digits from 1850 up to the current year.',
+          example: '2016, 2020'
+        },
+        {
+          code: 'PTC',
+          pos: 'Positions 13–15',
+          name: 'Company type',
+          meaning: 'Private limited company.',
+          rule: 'If paired with L (listed), a warning is shown to verify it.',
+          example: 'PTC, PLC, OPC'
+        },
+        {
+          code: '281055',
+          pos: 'Positions 16–21',
+          name: 'Serial number',
+          meaning: '6-digit ROC registration number.',
+          rule: 'Must be 6 digits. All zeros triggers a warning.',
+          example: '281055'
+        }
+      ]
+    },
+    code2026: {
+      isLlpin: false,
+      segments: [
+        {
+          code: 'U',
+          pos: 'Position 1',
+          name: 'Listing',
+          meaning: 'Unlisted company.',
+          rule: 'Must be L (listed) or U (unlisted).',
+          example: 'U, L'
+        },
+        {
+          code: '62011',
+          pos: 'Positions 2–6',
+          name: 'Industry code',
+          meaning: '5-digit industry activity code.',
+          rule: 'Must be exactly 5 digits (0–9).',
+          example: '62011'
+        },
+        {
+          code: 'UW',
+          pos: 'Positions 7–8',
+          name: 'State / Registrar',
+          meaning: 'Uttar Pradesh (code reported from 16 February 2026).',
+          rule: 'If used with a year before 2026, a warning is shown (not an error).',
+          example: 'DC, UW, MR, ME, WR'
+        },
+        {
+          code: '2026',
+          pos: 'Positions 9–12',
+          name: 'Year',
+          meaning: 'Incorporation year (2026 — matches the 2026 code launch).',
+          rule: '4 digits from 1850 up to the current year.',
+          example: '2026'
+        },
+        {
+          code: 'PTC',
+          pos: 'Positions 13–15',
+          name: 'Company type',
+          meaning: 'Private limited company.',
+          rule: 'One of the 12 company category codes.',
+          example: 'PTC, PLC, OPC'
+        },
+        {
+          code: '200001',
+          pos: 'Positions 16–21',
+          name: 'Serial number',
+          meaning: '6-digit ROC registration number (made-up test value).',
+          rule: 'Must be 6 digits.',
+          example: '200001'
+        }
+      ]
+    },
+    llpin: {
+      isLlpin: true,
+      segments: [
+        {
+          code: 'AAA',
+          pos: 'Positions 1–3',
+          name: 'Letters',
+          meaning: 'Three uppercase letters identifying the LLP sequence.',
+          rule: 'Must be exactly 3 letters (A–Z).',
+          example: 'AAA, AAZ, ABC'
+        },
+        {
+          code: '-',
+          pos: 'Position 4',
+          name: 'Hyphen',
+          meaning: 'Required separator between the letters and digits.',
+          rule: 'If missing (e.g. AAA1234), marked invalid with a correction suggestion.',
+          example: '-'
+        },
+        {
+          code: '1234',
+          pos: 'Positions 5–8',
+          name: 'Digits',
+          meaning: 'Four-digit registration number. State, year, and listing are not encoded in an LLPIN.',
+          rule: 'Must be exactly 4 digits (0–9).',
+          example: '1234, 0042, 9876'
+        }
+      ]
+    }
+  };
+
   var parser = window.CIN_PARSER;
 
   // DOM references
@@ -31,6 +260,7 @@
   var clearBtn = document.getElementById('clear-btn');
   var recheckBtn = document.getElementById('recheck-btn');
   var staleNotice = document.getElementById('stale-notice');
+  var sampleChips = Array.prototype.slice.call(document.querySelectorAll('.sample-chip'));
 
   var progressSection = document.getElementById('progress-section');
   var progressLabel = document.getElementById('progress-label');
@@ -46,10 +276,19 @@
   var countWarningsEl = document.getElementById('count-warnings');
   var countDuplicatesEl = document.getElementById('count-duplicates');
 
+  var breakdownSummaryText = document.getElementById('breakdown-summary-text');
+  var barValidEl = document.getElementById('bar-valid');
+  var barWarningEl = document.getElementById('bar-warning');
+  var barInvalidEl = document.getElementById('bar-invalid');
+  var pctValidEl = document.getElementById('pct-valid');
+  var pctWarningEl = document.getElementById('pct-warning');
+  var pctInvalidEl = document.getElementById('pct-invalid');
+
   var emptyStateEl = document.getElementById('empty-state');
   var allWrongBanner = document.getElementById('all-wrong-banner');
   var resultsContent = document.getElementById('results-content');
   var resultsMeta = document.getElementById('results-meta');
+  var copySummaryBtn = document.getElementById('copy-summary-btn');
   var downloadCsvBtn = document.getElementById('download-csv-btn');
   var filterEmptyState = document.getElementById('filter-empty-state');
   var tableWrap = document.getElementById('table-wrap');
@@ -61,6 +300,10 @@
   var nextPageBtn = document.getElementById('next-page-btn');
   var pageInfoEl = document.getElementById('page-info');
 
+  var explorerPills = Array.prototype.slice.call(document.querySelectorAll('.explorer-pill'));
+  var explorerRail = document.getElementById('explorer-rail');
+  var explorerDetail = document.getElementById('explorer-detail');
+
   // Application state
   var state = {
     lastCheckedText: null,
@@ -68,7 +311,11 @@
     activeFilter: 'total',
     page: 1,
     runToken: 0,
-    isProcessing: false
+    isProcessing: false,
+    expandedLines: new Set(),
+    animateNextRender: false,
+    explorerExample: 'listed',
+    explorerSegIndex: 0
   };
 
   function el(tag, className, text) {
@@ -96,12 +343,62 @@
       path.setAttribute('d', 'M10 1.75a8.25 8.25 0 1 0 0 16.5 8.25 8.25 0 0 0 0-16.5Zm3.53 6.53-4.25 4.25a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 1 1 1.06-1.06l1.47 1.47 3.72-3.72a.75.75 0 1 1 1.06 1.06Z');
     } else if (status === 'warning') {
       path.setAttribute('d', 'M8.57 3.22 1.82 15.1A1.65 1.65 0 0 0 3.25 17.5h13.5a1.65 1.65 0 0 0 1.43-2.4L11.43 3.22a1.65 1.65 0 0 0-2.86 0ZM10 7.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75Zm0 7.25a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z');
+    } else if (status === 'copy') {
+      path.setAttribute('d', 'M7 3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7Zm0 1.5h6a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5Z');
+    } else if (status === 'inspect') {
+      path.setAttribute('d', 'M2 5.25A.75.75 0 0 1 2.75 4.5h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 5.25Zm0 4.75a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 10Zm0 4.75a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z');
     } else {
       path.setAttribute('d', 'M10 1.75a8.25 8.25 0 1 0 0 16.5 8.25 8.25 0 0 0 0-16.5ZM7.28 6.22a.75.75 0 0 1 1.06 0L10 7.88l1.66-1.66a.75.75 0 1 1 1.06 1.06L11.06 8.94l1.66 1.66a.75.75 0 1 1-1.06 1.06L10 10l-1.66 1.66a.75.75 0 1 1-1.06-1.06l1.66-1.66-1.66-1.66a.75.75 0 0 1 0-1.06Z');
     }
 
     svg.appendChild(path);
     return svg;
+  }
+
+  function copyToClipboard(text, btn, defaultLabel) {
+    function showCopied() {
+      btn.classList.add('btn-copied');
+      var labelSpan = btn.querySelector('.btn-label');
+      if (labelSpan) {
+        labelSpan.textContent = 'Copied';
+      } else {
+        btn.textContent = 'Copied';
+      }
+      setTimeout(function () {
+        btn.classList.remove('btn-copied');
+        if (labelSpan) {
+          labelSpan.textContent = defaultLabel;
+        } else {
+          btn.textContent = defaultLabel;
+        }
+      }, 1600);
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(showCopied, function () {
+        fallbackCopy(text);
+        showCopied();
+      });
+    } else {
+      fallbackCopy(text);
+      showCopied();
+    }
+  }
+
+  function fallbackCopy(text) {
+    var temp = document.createElement('textarea');
+    temp.value = text;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.left = '-9999px';
+    document.body.appendChild(temp);
+    temp.select();
+    try {
+      document.execCommand('copy');
+    } catch (e) {
+      // Ignore copy errors in restricted environments
+    }
+    document.body.removeChild(temp);
   }
 
   function updateLineCount() {
@@ -127,11 +424,7 @@
     state.isProcessing = active;
     checkBtn.disabled = active;
     exampleBtn.disabled = active;
-    if (active) {
-      progressSection.hidden = false;
-    } else {
-      progressSection.hidden = true;
-    }
+    progressSection.hidden = !active;
   }
 
   function runCheck() {
@@ -142,7 +435,6 @@
     var text = inputEl.value;
     var trimmed = text.trim();
 
-    // Cancel any running chunked job
     state.runToken += 1;
     var myToken = state.runToken;
     setProcessingUI(false);
@@ -152,6 +444,7 @@
       state.lastCheckedText = null;
       state.activeFilter = 'total';
       state.page = 1;
+      state.expandedLines.clear();
       staleNotice.hidden = true;
       render();
       return;
@@ -164,7 +457,6 @@
       return;
     }
 
-    // Chunked non-blocking processing for large inputs (5,000+ lines)
     setProcessingUI(true);
     staleNotice.hidden = true;
     updateProgress(0, lines.length);
@@ -251,8 +543,11 @@
     state.lastCheckedText = text;
     state.activeFilter = 'total';
     state.page = 1;
+    state.expandedLines.clear();
+    state.animateNextRender = true;
     staleNotice.hidden = true;
     render();
+    state.animateNextRender = false;
   }
 
   function getFilteredItems() {
@@ -272,6 +567,84 @@
       default:
         return items;
     }
+  }
+
+  function canInspectCin(item) {
+    return item && item.kind === 'CIN' && typeof item.cleaned === 'string' && item.cleaned.length === 21;
+  }
+
+  function getSegmentIssueState(item, start, end) {
+    var i;
+    if (item.errors) {
+      for (i = 0; i < item.errors.length; i += 1) {
+        var err = item.errors[i];
+        if (typeof err.start === 'number' && typeof err.end === 'number' && err.start < end && err.end > start) {
+          return 'error';
+        }
+      }
+    }
+    if (item.warnings) {
+      for (i = 0; i < item.warnings.length; i += 1) {
+        var w = item.warnings[i];
+        if (typeof w.start === 'number' && typeof w.end === 'number' && w.start < end && w.end > start) {
+          return 'warning';
+        }
+      }
+    }
+    return 'ok';
+  }
+
+  function renderRowInspector(item) {
+    var box = el('div', 'row-inspector');
+    box.appendChild(el('p', 'row-inspector-title', '6-part CIN anatomy'));
+    var grid = el('div', 'row-anatomy-grid');
+    var c = item.cleaned;
+
+    var parts = [
+      {
+        start: 0, end: 1, pos: 'Pos 1', label: 'Listing',
+        meaning: item.listing || 'Invalid'
+      },
+      {
+        start: 1, end: 6, pos: 'Pos 2–6', label: 'Industry',
+        meaning: item.industryCode ? 'NIC code' : 'Invalid digits'
+      },
+      {
+        start: 6, end: 8, pos: 'Pos 7–8', label: 'State / ROC',
+        meaning: item.stateName || 'Unknown code'
+      },
+      {
+        start: 8, end: 12, pos: 'Pos 9–12', label: 'Year',
+        meaning: item.year ? String(item.year) : 'Invalid year'
+      },
+      {
+        start: 12, end: 15, pos: 'Pos 13–15', label: 'Company type',
+        meaning: item.companyTypeLabel || 'Unknown type'
+      },
+      {
+        start: 15, end: 21, pos: 'Pos 16–21', label: 'Serial',
+        meaning: item.serial === '000000' ? 'All zeros' : (item.serial ? 'Sequence no.' : 'Invalid serial')
+      }
+    ];
+
+    parts.forEach(function (part, idx) {
+      var issueState = getSegmentIssueState(item, part.start, part.end);
+      var tileClass = 'anatomy-tile tile-c' + idx;
+      if (issueState === 'error') {
+        tileClass += ' tile-error';
+      } else if (issueState === 'warning') {
+        tileClass += ' tile-warning';
+      }
+      var tile = el('div', tileClass);
+      tile.appendChild(el('span', 'anatomy-value', c.slice(part.start, part.end)));
+      tile.appendChild(el('span', 'anatomy-pos', part.pos));
+      tile.appendChild(el('span', 'anatomy-label', part.label));
+      tile.appendChild(el('span', 'anatomy-meaning', part.meaning));
+      grid.appendChild(tile);
+    });
+
+    box.appendChild(grid);
+    return box;
   }
 
   function renderHighlightedNumber(item) {
@@ -334,6 +707,41 @@
       wrapper.appendChild(el('span', 'cleaned-from', 'Cleaned from: ' + item.raw.trim()));
     }
 
+    if (text.length > 0) {
+      var actions = el('div', 'row-actions');
+
+      var copyBtn = el('button', 'mini-action-btn');
+      copyBtn.type = 'button';
+      copyBtn.setAttribute('aria-label', 'Copy ' + text);
+      copyBtn.appendChild(createSvgIcon('copy'));
+      copyBtn.appendChild(el('span', 'btn-label', 'Copy'));
+      copyBtn.addEventListener('click', function () {
+        copyToClipboard(text, copyBtn, 'Copy');
+      });
+      actions.appendChild(copyBtn);
+
+      if (canInspectCin(item)) {
+        var isExpanded = state.expandedLines.has(item.line);
+        var inspectBtn = el('button', 'mini-action-btn');
+        inspectBtn.type = 'button';
+        inspectBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        inspectBtn.setAttribute('aria-label', (isExpanded ? 'Hide' : 'Inspect') + ' 6-part breakdown for line ' + item.line);
+        inspectBtn.appendChild(createSvgIcon('inspect'));
+        inspectBtn.appendChild(el('span', 'btn-label', isExpanded ? 'Hide anatomy' : 'Inspect'));
+        inspectBtn.addEventListener('click', function () {
+          if (state.expandedLines.has(item.line)) {
+            state.expandedLines.delete(item.line);
+          } else {
+            state.expandedLines.add(item.line);
+          }
+          render();
+        });
+        actions.appendChild(inspectBtn);
+      }
+
+      wrapper.appendChild(actions);
+    }
+
     return wrapper;
   }
 
@@ -370,7 +778,8 @@
       (item.errors && item.errors.length > 0) ||
       (item.warnings && item.warnings.length > 0) ||
       Boolean(item.suggestion) ||
-      item.isDuplicate
+      item.isDuplicate ||
+      (canInspectCin(item) && state.expandedLines.has(item.line))
     );
   }
 
@@ -420,6 +829,10 @@
       );
     }
 
+    if (canInspectCin(item) && state.expandedLines.has(item.line)) {
+      container.appendChild(renderRowInspector(item));
+    }
+
     return container;
   }
 
@@ -465,7 +878,7 @@
     resultsTbody.replaceChildren();
     var frag = document.createDocumentFragment();
 
-    pageItems.forEach(function (item) {
+    pageItems.forEach(function (item, idx) {
       var showDetails = hasDetails(item);
       var rowClass = 'row-main';
       if (item.status === 'invalid') {
@@ -476,8 +889,14 @@
       if (showDetails) {
         rowClass += ' has-details';
       }
+      if (state.animateNextRender && idx < 12) {
+        rowClass += ' reveal-in';
+      }
 
       var tr = el('tr', rowClass);
+      if (state.animateNextRender && idx < 12) {
+        tr.style.animationDelay = (idx * 25) + 'ms';
+      }
 
       tr.appendChild(el('td', 'col-line', item.line));
 
@@ -543,15 +962,21 @@
     resultsCards.replaceChildren();
     var frag = document.createDocumentFragment();
 
-    pageItems.forEach(function (item) {
+    pageItems.forEach(function (item, idx) {
       var cardClass = 'result-card';
       if (item.status === 'invalid') {
         cardClass += ' row-invalid';
       } else if (item.status === 'warning') {
         cardClass += ' row-warning';
       }
+      if (state.animateNextRender && idx < 10) {
+        cardClass += ' reveal-in';
+      }
 
       var card = el('article', cardClass);
+      if (state.animateNextRender && idx < 10) {
+        card.style.animationDelay = (idx * 30) + 'ms';
+      }
 
       var top = el('div', 'result-card-top');
       top.appendChild(el('span', 'result-card-line', 'Line ' + item.line));
@@ -582,6 +1007,43 @@
     resultsCards.appendChild(frag);
   }
 
+  function renderBreakdownBar(batch) {
+    var total = batch.counts.total;
+    var cleanValid = 0;
+    var warnOnly = 0;
+    var invalidCount = 0;
+
+    batch.items.forEach(function (item) {
+      if (item.errors.length > 0) {
+        invalidCount += 1;
+      } else if (item.warnings.length > 0) {
+        warnOnly += 1;
+      } else {
+        cleanValid += 1;
+      }
+    });
+
+    var pValid = total > 0 ? Math.round((cleanValid / total) * 100) : 0;
+    var pWarn = total > 0 ? Math.round((warnOnly / total) * 100) : 0;
+    var pInvalid = total > 0 ? Math.max(0, 100 - pValid - pWarn) : 0;
+    if (invalidCount === 0) {
+      pInvalid = 0;
+    }
+
+    barValidEl.style.width = (total > 0 ? (cleanValid / total) * 100 : 0) + '%';
+    barWarningEl.style.width = (total > 0 ? (warnOnly / total) * 100 : 0) + '%';
+    barInvalidEl.style.width = (total > 0 ? (invalidCount / total) * 100 : 0) + '%';
+
+    pctValidEl.textContent = pValid + '%';
+    pctWarningEl.textContent = pWarn + '%';
+    pctInvalidEl.textContent = pInvalid + '%';
+
+    breakdownSummaryText.textContent =
+      cleanValid.toLocaleString() + ' clean · ' +
+      warnOnly.toLocaleString() + ' warning · ' +
+      invalidCount.toLocaleString() + ' invalid';
+  }
+
   function render() {
     if (!state.results) {
       summarySection.hidden = true;
@@ -597,6 +1059,7 @@
     countInvalidEl.textContent = counts.invalid.toLocaleString();
     countWarningsEl.textContent = counts.warnings.toLocaleString();
     countDuplicatesEl.textContent = counts.duplicates.toLocaleString();
+    renderBreakdownBar(state.results);
 
     filterButtons.forEach(function (btn) {
       var isActive = btn.getAttribute('data-filter') === state.activeFilter;
@@ -666,9 +1129,62 @@
     }
   }
 
+  /* Interactive CIN Anatomy Explorer */
+  function renderExplorer() {
+    var data = EXPLORER_EXAMPLES[state.explorerExample] || EXPLORER_EXAMPLES.listed;
+    if (state.explorerSegIndex >= data.segments.length) {
+      state.explorerSegIndex = 0;
+    }
+
+    explorerPills.forEach(function (pill) {
+      var active = pill.getAttribute('data-example') === state.explorerExample;
+      pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    explorerRail.className = data.isLlpin ? 'explorer-rail is-llpin' : 'explorer-rail';
+    explorerRail.replaceChildren();
+
+    data.segments.forEach(function (seg, idx) {
+      var btn = el('button', 'explorer-seg seg-idx-' + idx);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', idx === state.explorerSegIndex ? 'true' : 'false');
+      btn.appendChild(el('span', 'explorer-seg-code', seg.code));
+      btn.appendChild(el('span', 'explorer-seg-pos', seg.pos));
+      btn.appendChild(el('span', 'explorer-seg-name', seg.name));
+      btn.addEventListener('click', function () {
+        state.explorerSegIndex = idx;
+        renderExplorer();
+      });
+      explorerRail.appendChild(btn);
+    });
+
+    var activeSeg = data.segments[state.explorerSegIndex];
+    explorerDetail.className = 'explorer-detail seg-idx-' + state.explorerSegIndex;
+    explorerDetail.replaceChildren();
+
+    var top = el('div', 'explorer-detail-top');
+    top.appendChild(el('h3', 'explorer-detail-title', activeSeg.pos + ' — ' + activeSeg.name));
+    top.appendChild(el('span', 'explorer-detail-badge', activeSeg.code));
+    explorerDetail.appendChild(top);
+
+    explorerDetail.appendChild(el('p', 'explorer-detail-desc', activeSeg.meaning));
+
+    var meta = el('div', 'explorer-detail-meta');
+    var ruleSpan = el('span');
+    ruleSpan.appendChild(el('strong', null, 'Rule: '));
+    ruleSpan.appendChild(document.createTextNode(activeSeg.rule));
+    meta.appendChild(ruleSpan);
+
+    var exSpan = el('span');
+    exSpan.appendChild(el('strong', null, 'Examples: '));
+    exSpan.appendChild(el('code', 'mono-inline', activeSeg.example));
+    meta.appendChild(exSpan);
+
+    explorerDetail.appendChild(meta);
+  }
+
   function csvEscape(value) {
     var str = value === null || value === undefined ? '' : String(value);
-    // Neutralize potential spreadsheet formula injection
     if (/^[=+\-@\t\r]/.test(str)) {
       str = "'" + str;
     }
@@ -742,8 +1258,27 @@
     URL.revokeObjectURL(url);
   }
 
-  function loadExample() {
-    inputEl.value = EXAMPLE_LIST;
+  function copySummary() {
+    if (!state.results) {
+      return;
+    }
+    var c = state.results.counts;
+    var lines = [
+      'CIN and LLPIN Checker Summary',
+      'Total checked: ' + c.total,
+      'Valid (no errors): ' + c.valid,
+      'Invalid: ' + c.invalid,
+      'With warnings: ' + c.warnings,
+      'Duplicates: ' + c.duplicates
+    ];
+    if (state.results.blankLines > 0) {
+      lines.push('Blank lines skipped: ' + state.results.blankLines);
+    }
+    copyToClipboard(lines.join('\n'), copySummaryBtn, 'Copy summary');
+  }
+
+  function loadTextAndCheck(sampleText) {
+    inputEl.value = sampleText;
     updateLineCount();
     runCheck();
   }
@@ -756,6 +1291,7 @@
     state.lastCheckedText = null;
     state.activeFilter = 'total';
     state.page = 1;
+    state.expandedLines.clear();
     staleNotice.hidden = true;
     updateLineCount();
     render();
@@ -777,9 +1313,18 @@
 
   checkBtn.addEventListener('click', runCheck);
   recheckBtn.addEventListener('click', runCheck);
-  exampleBtn.addEventListener('click', loadExample);
-  emptyExampleBtn.addEventListener('click', loadExample);
+  exampleBtn.addEventListener('click', function () { loadTextAndCheck(EXAMPLE_LIST); });
+  emptyExampleBtn.addEventListener('click', function () { loadTextAndCheck(EXAMPLE_LIST); });
   clearBtn.addEventListener('click', clearAll);
+
+  sampleChips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var key = chip.getAttribute('data-sample');
+      if (SAMPLES[key]) {
+        loadTextAndCheck(SAMPLES[key]);
+      }
+    });
+  });
 
   cancelBtn.addEventListener('click', function () {
     state.runToken += 1;
@@ -791,6 +1336,17 @@
       state.activeFilter = btn.getAttribute('data-filter') || 'total';
       state.page = 1;
       render();
+    });
+  });
+
+  explorerPills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      var ex = pill.getAttribute('data-example');
+      if (EXPLORER_EXAMPLES[ex]) {
+        state.explorerExample = ex;
+        state.explorerSegIndex = 0;
+        renderExplorer();
+      }
     });
   });
 
@@ -808,9 +1364,11 @@
     resultsContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  copySummaryBtn.addEventListener('click', copySummary);
   downloadCsvBtn.addEventListener('click', downloadCsv);
 
   // Initial render
   updateLineCount();
   render();
+  renderExplorer();
 })();
