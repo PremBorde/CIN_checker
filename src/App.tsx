@@ -205,7 +205,6 @@ export default function App() {
           value={inputText}
           onChange={setInputText}
           onCheck={() => void runCheck()}
-          onTryExample={handleTryExample}
           onClear={handleClear}
           onSelectSample={handleSelectSample}
           onPasteText={handlePasteText}

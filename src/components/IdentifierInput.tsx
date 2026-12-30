@@ -3,7 +3,6 @@ import { SAMPLE_LABELS, type SamplePresetKey } from '../constants/samples';
 import {
   CheckIcon,
   ClipboardIcon,
-  FileTextIcon,
   LockIcon,
   TrashIcon,
 } from './Icons';
@@ -12,7 +11,6 @@ interface IdentifierInputProps {
   value: string;
   onChange: (nextValue: string) => void;
   onCheck: () => void;
-  onTryExample: () => void;
   onClear: () => void;
   onSelectSample: (key: SamplePresetKey) => void;
   onPasteText: (text: string) => void;
@@ -30,7 +28,6 @@ export function IdentifierInput({
   value,
   onChange,
   onCheck,
-  onTryExample,
   onClear,
   onSelectSample,
   onPasteText,
@@ -118,15 +115,6 @@ export function IdentifierInput({
           {lineCountText}
         </span>
         <div className="push" />
-        <button
-          type="button"
-          id="example-btn"
-          onClick={onTryExample}
-          disabled={isProcessing}
-        >
-          <FileTextIcon />
-          <span>Try example</span>
-        </button>
         <button type="button" id="clear-btn" onClick={onClear}>
           <TrashIcon />
           <span>Clear</span>
@@ -176,26 +164,22 @@ export function IdentifierInput({
       <div
         className="sample-row"
         role="group"
-        aria-label="Quick sample lists"
+        aria-label="Try with sample lists"
       >
-        <span className="sample-label">Samples:</span>
-        {SAMPLE_LABELS.map((sample, idx) => (
-          <span key={sample.key} className="inline-flex items-center gap-2">
-            {idx > 0 && (
-              <span className="sample-sep" aria-hidden="true">
-                ·
-              </span>
-            )}
+        <span className="sample-label">Try with samples</span>
+        <div className="sample-actions">
+          {SAMPLE_LABELS.map((sample) => (
             <button
+              key={sample.key}
               type="button"
-              className="sample-link"
+              className="sample-btn"
               onClick={() => onSelectSample(sample.key)}
               disabled={isProcessing}
             >
               {sample.label}
             </button>
-          </span>
-        ))}
+          ))}
+        </div>
       </div>
 
       <div id="notice" role="status" aria-live="polite">
