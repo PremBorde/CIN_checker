@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://premborde.github.io/CIN_Checker/"><strong>Live Demo</strong></a>
+  <a href="https://cinchecker-one.vercel.app/"><strong>Live Demo</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://github.com/PremBorde/CIN_Checker"><strong>Repository</strong></a>
 </p>
