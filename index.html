@@ -9,41 +9,32 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to checker</a>
 
-  <header class="hero-band">
-    <div class="hero-grid-bg" aria-hidden="true"></div>
-    <div class="container hero-inner">
-      <div class="brand-row">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
-            <rect x="6" y="5" width="20" height="22" rx="4" stroke="currentColor" stroke-width="2"/>
-            <path d="M11 11.5h10M11 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M13 21.5l2 2 4.5-4.5" stroke="#9be7c4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="brand-copy">
-          <h1>CIN and LLPIN checker</h1>
-          <p class="subtitle">Paste numbers to see what each one means.</p>
-        </div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-brand">
+        <a href="#top" class="wordmark">CIN Checker</a>
+        <span class="wordmark-tag">MCA FORMAT</span>
       </div>
+      <nav class="topbar-nav" aria-label="Page sections">
+        <a href="#main-content" class="nav-link">Checker</a>
+        <a href="#format-guide" class="nav-link">Format guide</a>
+      </nav>
     </div>
   </header>
 
-  <div class="container main-container">
+  <div class="container main-container" id="top">
     <main id="main-content">
-      <section class="card input-section" aria-labelledby="input-heading">
+      <header class="page-intro">
+        <h1>CIN and LLPIN checker</h1>
+        <p class="subtitle">Paste numbers to see what each one means.</p>
+      </header>
+
+      <section class="panel input-section" aria-labelledby="input-heading">
         <div class="input-label-row">
           <label id="input-heading" for="cin-input" class="input-label">
-            Paste CINs or LLPINs (one per line)
+            Paste CINs or LLPINs, one per line
           </label>
           <span id="line-count" class="line-count" aria-live="polite">0 lines</span>
-        </div>
-
-        <div class="sample-chips-row" role="group" aria-label="Quick sample lists">
-          <span class="sample-chips-label">Load sample:</span>
-          <button type="button" class="sample-chip" data-sample="valid">Valid mix</button>
-          <button type="button" class="sample-chip" data-sample="codes2026">2026 codes</button>
-          <button type="button" class="sample-chip" data-sample="edge">Edge cases &amp; errors</button>
-          <button type="button" class="sample-chip" data-sample="llpin">LLPINs</button>
         </div>
 
         <textarea
@@ -57,27 +48,28 @@
           placeholder="L17110MH1973PLC019786&#10;U72900MH2016PTC281055&#10;AAA-1234"
         ></textarea>
 
-        <div class="button-row">
-          <button type="button" id="check-btn" class="btn btn-primary">
-            <svg class="icon btn-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M16.7 5.29a1 1 0 0 1 0 1.42l-7.5 7.5a1 1 0 0 1-1.42 0l-3.5-3.5a1 1 0 1 1 1.42-1.42L8.5 12.09l6.79-6.8a1 1 0 0 1 1.41 0Z" fill="currentColor"/>
-            </svg>
-            Check
-          </button>
-          <button type="button" id="example-btn" class="btn btn-secondary">
-            Try an example
-          </button>
-          <button type="button" id="clear-btn" class="btn btn-ghost">
-            Clear
-          </button>
-          <span id="shortcut-hint" class="shortcut-hint">Ctrl + Enter or Cmd + Enter</span>
+        <div class="input-footer">
+          <div class="button-row">
+            <button type="button" id="check-btn" class="btn btn-primary">Check</button>
+            <button type="button" id="example-btn" class="btn btn-secondary">Try an example</button>
+            <button type="button" id="clear-btn" class="btn btn-text">Clear</button>
+            <span id="shortcut-hint" class="shortcut-hint">Ctrl + Enter / Cmd + Enter</span>
+          </div>
+
+          <div class="sample-links-row" role="group" aria-label="Load a sample list">
+            <span class="sample-links-label">Try:</span>
+            <button type="button" class="sample-link" data-sample="valid">Valid mix</button>
+            <span class="sample-sep" aria-hidden="true">·</span>
+            <button type="button" class="sample-link" data-sample="codes2026">2026 codes</button>
+            <span class="sample-sep" aria-hidden="true">·</span>
+            <button type="button" class="sample-link" data-sample="edge">Errors &amp; edge cases</button>
+            <span class="sample-sep" aria-hidden="true">·</span>
+            <button type="button" class="sample-link" data-sample="llpin">LLPINs</button>
+          </div>
         </div>
 
         <p id="privacy-note" class="privacy-note">
-          <svg class="icon note-icon" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M10 2a4 4 0 0 0-4 4v2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1V6a4 4 0 0 0-4-4Zm2.5 6h-5V6a2.5 2.5 0 0 1 5 0v2Z" fill="currentColor"/>
-          </svg>
-          <span>Checks the format only. It does not confirm that a company exists. Your list stays in your browser.</span>
+          Checks the format only. It does not confirm that a company exists. Your list stays in your browser.
         </p>
       </section>
 
@@ -89,10 +81,10 @@
         <button type="button" id="recheck-btn" class="btn btn-secondary btn-compact">Check again</button>
       </div>
 
-      <section id="progress-section" class="card progress-section" aria-live="polite" hidden>
+      <section id="progress-section" class="panel progress-section" aria-live="polite" hidden>
         <div class="progress-header">
           <span id="progress-label">Checking lines...</span>
-          <button type="button" id="cancel-btn" class="btn btn-ghost btn-compact">Stop</button>
+          <button type="button" id="cancel-btn" class="btn btn-secondary btn-compact">Stop</button>
         </div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
           <div id="progress-fill" class="progress-fill"></div>
@@ -100,60 +92,35 @@
       </section>
 
       <section id="summary-section" class="summary-section" aria-label="Filter results" hidden>
-        <div class="filter-bar" role="group" aria-label="Result filters">
-          <button type="button" class="filter-btn" data-filter="total" aria-pressed="true">
-            <span class="filter-label">Total</span>
-            <span class="filter-count" id="count-total">0</span>
+        <div class="ledger-bar" role="group" aria-label="Result filters">
+          <button type="button" class="ledger-cell" data-filter="total" aria-pressed="true">
+            <span class="ledger-label">Total</span>
+            <span class="ledger-count" id="count-total">0</span>
           </button>
-          <button type="button" class="filter-btn filter-valid" data-filter="valid" aria-pressed="false">
-            <span class="filter-label">Valid</span>
-            <span class="filter-count" id="count-valid">0</span>
+          <button type="button" class="ledger-cell ledger-valid" data-filter="valid" aria-pressed="false">
+            <span class="ledger-label">Valid</span>
+            <span class="ledger-count" id="count-valid">0</span>
           </button>
-          <button type="button" class="filter-btn filter-invalid" data-filter="invalid" aria-pressed="false">
-            <span class="filter-label">Invalid</span>
-            <span class="filter-count" id="count-invalid">0</span>
+          <button type="button" class="ledger-cell ledger-invalid" data-filter="invalid" aria-pressed="false">
+            <span class="ledger-label">Invalid</span>
+            <span class="ledger-count" id="count-invalid">0</span>
           </button>
-          <button type="button" class="filter-btn filter-warning" data-filter="warnings" aria-pressed="false">
-            <span class="filter-label">Warnings</span>
-            <span class="filter-count" id="count-warnings">0</span>
+          <button type="button" class="ledger-cell ledger-warning" data-filter="warnings" aria-pressed="false">
+            <span class="ledger-label">Warnings</span>
+            <span class="ledger-count" id="count-warnings">0</span>
           </button>
-          <button type="button" class="filter-btn filter-duplicate" data-filter="duplicates" aria-pressed="false">
-            <span class="filter-label">Duplicates</span>
-            <span class="filter-count" id="count-duplicates">0</span>
+          <button type="button" class="ledger-cell ledger-duplicate" data-filter="duplicates" aria-pressed="false">
+            <span class="ledger-label">Duplicates</span>
+            <span class="ledger-count" id="count-duplicates">0</span>
           </button>
-        </div>
-
-        <div class="breakdown-card" aria-label="Batch breakdown">
-          <div class="breakdown-header">
-            <span class="breakdown-title">Batch breakdown</span>
-            <span id="breakdown-summary-text" class="breakdown-summary-text"></span>
-          </div>
-          <div class="breakdown-track" role="img" id="breakdown-track" aria-label="Proportional breakdown of valid, warning, and invalid numbers">
-            <div class="breakdown-seg seg-valid" id="bar-valid"></div>
-            <div class="breakdown-seg seg-warning" id="bar-warning"></div>
-            <div class="breakdown-seg seg-invalid" id="bar-invalid"></div>
-          </div>
-          <div class="breakdown-legend">
-            <span class="legend-item"><span class="legend-dot seg-valid"></span>Clean valid <strong id="pct-valid">0%</strong></span>
-            <span class="legend-item"><span class="legend-dot seg-warning"></span>Valid with warning <strong id="pct-warning">0%</strong></span>
-            <span class="legend-item"><span class="legend-dot seg-invalid"></span>Invalid <strong id="pct-invalid">0%</strong></span>
-          </div>
         </div>
       </section>
 
       <section id="results-section" class="results-section" aria-labelledby="results-heading">
-        <div id="empty-state" class="card empty-state">
-          <div class="empty-illustration" aria-hidden="true">
-            <span class="mini-seg seg-c0">L</span>
-            <span class="mini-seg seg-c1">17110</span>
-            <span class="mini-seg seg-c2">MH</span>
-            <span class="mini-seg seg-c3">1973</span>
-            <span class="mini-seg seg-c4">PLC</span>
-            <span class="mini-seg seg-c5">019786</span>
-          </div>
-          <h2 id="results-heading" class="empty-title">Ready to decode your list</h2>
+        <div id="empty-state" class="panel empty-state">
+          <h2 id="results-heading" class="empty-title">No numbers checked yet</h2>
           <p class="empty-text">
-            Paste one or more CINs or LLPINs above and press Check. You can also load a sample set to inspect each segment, warning, and error.
+            Paste one or more CINs or LLPINs above and select Check. You can also load an example list to see how each position is validated and explained.
           </p>
           <button type="button" id="empty-example-btn" class="btn btn-secondary">
             Try an example
@@ -173,7 +140,7 @@
           </div>
         </div>
 
-        <div id="results-content" class="card results-card" hidden>
+        <div id="results-content" class="panel results-panel" hidden>
           <div class="results-toolbar">
             <p id="results-meta" class="results-meta" aria-live="polite"></p>
             <div class="toolbar-actions">
@@ -222,34 +189,37 @@
         </div>
       </section>
 
-      <section class="card diagram-section" aria-labelledby="diagram-heading">
-        <div class="diagram-header">
+      <section id="format-guide" class="panel guide-section" aria-labelledby="diagram-heading">
+        <div class="guide-header">
           <div>
             <h2 id="diagram-heading" class="section-heading">How a CIN is read</h2>
-            <p class="diagram-intro">
-              Click any segment below to see its rule, valid values, and position inside the number.
+            <p class="guide-intro">
+              Select a segment below to inspect its position rule and valid values.
             </p>
           </div>
-          <div class="explorer-pills" role="group" aria-label="Explorer examples">
-            <button type="button" class="explorer-pill" data-example="listed" aria-pressed="true">Listed public</button>
-            <button type="button" class="explorer-pill" data-example="unlisted" aria-pressed="false">Unlisted private</button>
-            <button type="button" class="explorer-pill" data-example="code2026" aria-pressed="false">2026 UP code</button>
-            <button type="button" class="explorer-pill" data-example="llpin" aria-pressed="false">LLPIN</button>
+          <div class="explorer-switches" role="group" aria-label="Format examples">
+            <button type="button" class="text-switch" data-example="listed" aria-pressed="true">Listed public</button>
+            <span class="sample-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-switch" data-example="unlisted" aria-pressed="false">Unlisted private</button>
+            <span class="sample-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-switch" data-example="code2026" aria-pressed="false">2026 UP code</button>
+            <span class="sample-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-switch" data-example="llpin" aria-pressed="false">LLPIN</button>
           </div>
         </div>
 
-        <div id="explorer-rail" class="explorer-rail" role="group" aria-label="Number segments"></div>
+        <div id="explorer-rail" class="blueprint-rail" role="group" aria-label="Number segments"></div>
 
-        <div id="explorer-detail" class="explorer-detail" aria-live="polite"></div>
+        <div id="explorer-detail" class="blueprint-detail" aria-live="polite"></div>
 
         <p class="llpin-note">
-          Foreign company numbers like <code class="mono-inline">F01234</code> are recognized but not covered by this checker.
+          Foreign company numbers such as <code class="mono-inline">F01234</code> are identified as unsupported by this checker.
         </p>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Format checks run locally in your browser. Nothing is sent to a server.</p>
+      <p>Format checks run locally in your browser. Nothing is transmitted to a server.</p>
     </footer>
   </div>
 
