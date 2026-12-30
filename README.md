@@ -27,10 +27,6 @@
   <a href="#local-development-testing--deployment"><strong>Quick Start</strong></a>
 </p>
 
-<p align="center">
-  <img src="./src/assets/city.svg" width="360" alt="Minimal architectural skyline illustration used in the app hero">
-</p>
-
 > **Live demo note:** The Vercel deployment at [cinchecker-one.vercel.app](https://cinchecker-one.vercel.app/) auto-updates from the `main` branch when changes are pushed.
 
 ---
