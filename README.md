@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="favicon.svg" width="48" height="48" alt="CIN & LLPIN Checker logo">
+  <img src="./public/favicon.svg" width="52" height="52" alt="CIN & LLPIN Checker logo">
 </p>
 
 <h1 align="center">CIN &amp; LLPIN Checker</h1>
@@ -9,98 +9,164 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/React-19-142f30?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5-142f30?style=flat-square&logo=typescript&logoColor=3178C6" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-6-142f30?style=flat-square&logo=vite&logoColor=646CFF" alt="Vite">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-142f30?style=flat-square&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS v4">
+  <img src="https://img.shields.io/badge/Vitest-27%20passing-006751?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 27 passing">
+  <img src="https://img.shields.io/badge/Deploy-Vercel-006751?style=flat-square&logo=vercel&logoColor=white" alt="Deployed on Vercel">
+</p>
+
+<p align="center">
   <a href="https://cinchecker-one.vercel.app/"><strong>Live Demo</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://github.com/PremBorde/CIN_Checker"><strong>Repository</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#validation-rules"><strong>Validation Rules</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#local-development-testing--deployment"><strong>Quick Start</strong></a>
 </p>
+
+<p align="center">
+  <img src="./src/assets/city.svg" width="360" alt="Minimal architectural skyline illustration used in the app hero">
+</p>
+
+> **Live demo note:** The Vercel deployment at [cinchecker-one.vercel.app](https://cinchecker-one.vercel.app/) auto-updates from the `main` branch when changes are pushed.
 
 ---
 
-## Overview
+## Overview & Scope
 
-CIN &amp; LLPIN Checker is a zero-dependency web tool designed for chartered accountants, corporate lawyers, and business owners who need to verify and interpret lists of Indian company and LLP identifiers quickly without uploading data to a server.
+CIN &amp; LLPIN Checker is a pure client-side React + TypeScript web application built for chartered accountants, corporate lawyers, and business owners who need to inspect lists of Indian company and LLP identifiers quickly without uploading data to a server.
 
-## Features
+> **Important scope note:** This tool performs **format and encoded-field validation only**. Every result reports `registryVerified: false`. It does **not** connect to the Ministry of Corporate Affairs (MCA) registry and never claims that an identifier is “MCA verified,” that a company exists, or that an entity is currently active.
 
-- **Bulk validation:** Handles 5,000+ lines using chunked, non-blocking processing with a live progress indicator and a **Stop** control.
-- **Structured input editor:** Synced monospace line-number gutter, one-click clipboard **Paste** button (with graceful fallback), sample presets, and `Ctrl+Enter` / `Cmd+Enter` shortcut to run checks.
-- **Input normalization:** Automatically skips blank lines while preserving original line numbers; strips letter-case differences, spaces, tabs, zero-width/invisible characters, and trailing commas while displaying the cleaned value.
-- **Error and warning clarity:** Highlights exact invalid character spans inline (`<mark>`), reports each error with its position, value found, and expected rule, and flags duplicate entries with a reference to the first occurrence.
-- **Expandable inspector:** Clicking any identifier expands a detail view with line number, error/warning messages, duplicate notice, LLPIN missing-hyphen suggestion, 6-part CIN breakdown, and one-click **Copy**.
-- **Built-in Format Guide:** Accessible from the header via a native `<dialog>` modal summarizing CIN anatomy, LLPIN structure, and official verification links.
-- **Filtering and pagination:** Filter results by `All`, `Valid`, `Invalid`, `Warnings`, or `Duplicates` with live counts, paginated at 100 rows per page.
-- **Export options:** Copy a plain-text batch summary (**Copy summary**) or download results as a formula-safe CSV (**Export CSV**).
-- **Responsive and accessible:** Clean desktop ledger table that reflows into single-column cards at phone widths (360px+), 16px body/editor text, 44px minimum mobile tap targets, and visible keyboard focus outlines.
-- **Client-side privacy and security:** Plain HTML, CSS, and JavaScript with no backend, no sign-in, and no external network requests. Pasted text is rendered strictly via safe DOM APIs (`createElement` / `textContent`).
+## Features & UX
 
-## Quick Start
+- **Bulk chunked processing:** Handles 5,000+ lines using non-blocking chunked execution with a live progress indicator and a **Stop** control.
+- **Structured input editor:** Synced monospace line-number gutter, live line count, one-click clipboard **Paste** button (with graceful fallback), sample presets (`Valid mix`, `2026 codes`, `Errors & edge cases`, `LLPINs`), and `Ctrl+Enter` / `Cmd+Enter` shortcut to run checks.
+- **Input normalization:** Trims leading/trailing whitespace and uppercases ASCII letters while preserving `originalInput` and original 1-indexed line numbers across skipped blank lines. Internal spaces and punctuation are never silently stripped.
+- **Inline error & warning clarity:** Highlights exact invalid character spans inline (`<mark>`), reports each error with position, found value, and expected rule, and flags duplicate entries with a reference to the first occurrence.
+- **Filter tabs & pagination:** Filter results by `All`, `Valid`, `Invalid`, `Warnings`, or `Duplicates` with live counts and accessible `aria-pressed` states, paginated at 100 rows per page.
+- **Expandable detail inspector:** Click any identifier to expand its line number, full issue messages, duplicate notice, LLPIN missing-hyphen suggestion, 6-part CIN breakdown, and one-click **Copy**.
+- **Formula-safe export:** Copy a plain-text batch summary (**Copy summary**) or download results as an RFC-4180 CSV (**Export CSV**) that neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r` prefixed with `'`).
+- **Built-in Format Guide:** Accessible from the header via a native `<dialog>` modal (`Esc` or backdrop click to close) summarizing CIN anatomy, LLPIN format, and official MCA verification links.
+- **Responsive & accessible:** Clean desktop ledger table that reflows into stacked single-column cards on viewports `<= 850px`, `>= 44px` mobile tap targets, `16px` editor/body text, icons + labels (never color alone), visible focus rings (`#189d88`), and `role="status"` announcements.
+- **Client-side privacy & security:** Zero backend, zero network requests, and pure React JSX rendering (no `dangerouslySetInnerHTML`, no `innerHTML`).
 
-No build step, bundler, or package installation is required.
+## Tech Stack & Project Structure
 
-### Run locally
+- **UI:** React 19, TypeScript, Tailwind CSS v4
+- **Build & Dev:** Vite
+- **Testing:** Vitest (`27/27` tests passing)
+- **Deployment:** Pure static SPA configured for Vercel via `vercel.json`
+- **No unnecessary bloat:** No Redux, Next.js, database, server, or runtime LLM dependencies
 
-Open `index.html` directly in a modern browser, or serve the directory locally:
+Validation logic lives in pure TypeScript modules under `src/validators/`, `src/constants/`, and `src/utils/`, completely decoupled from React components and the DOM.
 
-```bash
-# Python 3
-python -m http.server 8000
+```text
+CIN_Checker_react/
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── assets/
+│   │   └── city.svg
+│   ├── components/
+│   │   ├── Footer.tsx
+│   │   ├── FormatGuideDialog.tsx
+│   │   ├── Header.tsx
+│   │   ├── Hero.tsx
+│   │   ├── Icons.tsx
+│   │   ├── IdentifierInput.tsx
+│   │   ├── ResultDetails.tsx
+│   │   └── ResultsTable.tsx
+│   ├── constants/
+│   │   ├── companyTypes.ts
+│   │   ├── samples.ts
+│   │   └── stateCodes.ts
+│   ├── types/
+│   │   └── validation.ts
+│   ├── utils/
+│   │   ├── csvExport.ts
+│   │   └── inputProcessor.ts
+│   ├── validators/
+│   │   ├── __tests__/
+│   │   │   └── validators.test.ts
+│   │   ├── cinValidator.ts
+│   │   ├── identifierParser.ts
+│   │   └── llpinValidator.ts
+│   ├── App.tsx
+│   ├── index.css
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── index.html
+├── package.json
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+├── vercel.json
+└── vite.config.ts
 ```
 
-```bash
-# Node.js
-npx serve .
-```
+Data flow: `paste → split lines (preserve line numbers) → normalize → detect CIN / LLPIN / Foreign / Unknown → validate segments & track duplicates → render results`
 
-Then open `http://localhost:8000` (or the URL printed by `serve`).
+## Validation Rules
 
-### Run automated tests
+### Input normalization & batch handling
 
-Requires Node.js:
-
-```bash
-node tests.js
-```
-
-Expected result: **24 passed, 0 failed** (exit code `0`), including a 5,000-line batch performance check.
-
-## Project Structure
-
-Data flow: `paste → split into lines → clean → detect CIN or LLPIN → validate each part → render results`
-
-| File | Description |
-| --- | --- |
-| `index.html` | Page markup, header, editor card, results section, pagination, and Format Guide `<dialog>` |
-| `styles.css` | Design system, responsive desktop/mobile layout, focus states, and accessible status pills |
-| `codes.js` | State/registrar lookup table (including 2026 codes), `MIN_YEAR` (`1850`), and 12 company type labels |
-| `parser.js` | Core parsing and validation logic (`cleanInput`, `parseLine`, `parseBatch`) for browser and Node.js |
-| `app.js` | UI state, chunked batch execution, safe DOM rendering, filtering, pagination, clipboard actions, and CSV export |
-| `tests.js` | Automated Node.js test suite covering plan cases, edge cases, warnings, duplicates, and 5,000-line performance |
-| `city.svg` | Minimal hero illustration displayed on desktop viewports |
-| `favicon.svg` | Geometric brand mark used as both favicon and inline header logo |
-| `README.md` | Project documentation |
-
-## Validation Rules Reference
+- **Original vs. normalized:** Both `originalInput` and `normalizedInput` are preserved on every result.
+- **Normalization policy:** Leading and trailing whitespace is trimmed and ASCII letters are uppercased. Internal spaces and punctuation are **not** silently removed.
+- **Line numbers:** Blank lines are skipped from result generation while original 1-indexed line numbers from the pasted text are preserved.
+- **Duplicates:** Duplicate lines are retained (each line receives its own result) and flagged with duplicate metadata (`isDuplicate`, `duplicateOfLine`, `occurrenceCount`).
+- **Batch isolation:** One malformed row never fails the rest of the batch.
 
 ### CIN format (21 characters)
 
-Example: `L17110MH1973PLC019786`
+Example: `U72900KA2020PTC134567`
 
-| Position | Example | Rule |
-| --- | --- | --- |
-| 1 | `L` | Listing status: `L` (Listed) or `U` (Unlisted) |
-| 2–6 | `17110` | 5 digits — industry code |
-| 7–8 | `MH` | Valid 2-letter state or registrar code |
-| 9–12 | `1973` | 4-digit year of incorporation (`1850` to the current year) |
-| 13–15 | `PLC` | Valid 3-letter company type code |
-| 16–21 | `019786` | 6 digits — warns if all digits are zero (`000000`) |
+| Positions | Length | Segment | Rule |
+| --- | ---: | --- | --- |
+| 1 | 1 | Listing indicator | `L` (Listed) or `U` (Unlisted) |
+| 2–6 | 5 | Industry / NIC segment | 5 ASCII digits |
+| 7–8 | 2 | State / registrar code | 2 ASCII letters; checked against the lookup table below |
+| 9–12 | 4 | Incorporation year | 4 ASCII digits |
+| 13–15 | 3 | Company-type code | 3 ASCII letters; decoded against the lookup table below |
+| 16–21 | 6 | ROC registration number | 6 ASCII digits |
 
-**Wrong length:** If a CIN-like string is not 21 characters long, the checker reports the length error first and does not guess the meaning of individual positions.
+**Validation order (deterministic priority):**
+
+1. Exact length (21 characters) — stops segment decoding if length is wrong.
+2. Listing indicator (`L` / `U`).
+3. 5-digit industry / NIC segment.
+4. 2-letter state / registrar segment.
+5. 4-digit year segment.
+6. 3-letter company-type segment.
+7. 6-digit ROC registration number segment.
+8. State / jurisdiction code recognition.
+9. Company-type classification.
+10. Application-level plausibility checks (clearly labeled as warnings, never official MCA rules).
+
+### Structural validity vs. unrecognized codes vs. plausibility checks
+
+- **Invalid (structural or syntax error):** Fails required length, character class, or state/jurisdiction recognition (e.g., 20/22-character CIN, invalid listing letter, non-numeric year/NIC/ROC segment, unknown state code such as `ZZ`).
+- **Structurally valid — classification unrecognized:** Passes 21-character syntax and state checks, but uses an unfamiliar 3-letter company-type code (e.g., `XYZ`). It is not rejected as malformed; instead it is surfaced for review.
+- **Application-level plausibility checks (warnings, not official MCA rules):** Checks such as future incorporation years (e.g., `2099`), `L` (listed) paired with `PTC`/`OPC`, or 2026 registrar codes used with a pre-2026 year are reported clearly as warnings rather than claiming official MCA rejection.
+
+### LLPIN format (strict `AAA-0000`)
+
+Example: `AAB-1234`
+
+- Regex: `^[A-Z]{3}-[0-9]{4}$` (3 ASCII letters, required hyphen, 4 ASCII digits).
+- If an input matches `^[A-Z]{3}[0-9]{4}$` (missing hyphen), it fails strict format and includes a suggested corrected form (`AAA-0000`).
+- **No inferred fields:** Listing status, state, incorporation year, NIC code, and company type are **not** encoded in an LLPIN and are displayed as `Not applicable` / `Not encoded`.
+
+## Verified Lookup Tables & Sources
 
 ### State and registrar codes
 
-- **States & Union Territories:** `AN` Andaman and Nicobar, `AP` Andhra Pradesh, `AR` Arunachal Pradesh, `AS` Assam, `BR` Bihar, `CH` Chandigarh, `CT` Chhattisgarh, `DN` Dadra and Nagar Haveli, `DD` Daman and Diu, `DL` Delhi, `GA` Goa, `GJ` Gujarat, `HR` Haryana, `HP` Himachal Pradesh, `JK` Jammu and Kashmir, `JH` Jharkhand, `KA` Karnataka, `KL` Kerala, `LH` Ladakh, `LD` Lakshadweep, `MP` Madhya Pradesh, `MH` Maharashtra, `MN` Manipur, `ML` Meghalaya, `MZ` Mizoram, `NL` Nagaland, `OR` / `OD` Odisha, `PY` Puducherry, `PB` Punjab, `RJ` Rajasthan, `SK` Sikkim, `TN` Tamil Nadu, `TG` / `TS` Telangana, `TR` Tripura, `UP` Uttar Pradesh, `UR` / `UT` Uttarakhand, `WB` West Bengal
-- **Registrar codes:** `PN` Pune (Maharashtra), `TZ` Coimbatore (Tamil Nadu)
-- **Codes reported from 16 February 2026:** `DC` Delhi, `UW` Uttar Pradesh, `MR` Maharashtra, `ME` Maharashtra, `WR` West Bengal. If used with an incorporation year before `2026`, the checker emits a **warning** (not an error).
+- **States & Union Territories:** `AN` Andaman and Nicobar, `AP` Andhra Pradesh, `AR` Arunachal Pradesh, `AS` Assam, `BR` Bihar, `CH` Chandigarh, `CT` Chhattisgarh, `DN` Dadra and Nagar Haveli, `DD` Daman and Diu, `DL` Delhi, `GA` Goa, `GJ` Gujarat, `HR` Haryana, `HP` Himachal Pradesh, `JK` Jammu and Kashmir, `JH` Jharkhand, `KA` Karnataka, `KL` Kerala, `LH` Ladakh, `LD` Lakshadweep, `MP` Madhya Pradesh, `MH` Maharashtra, `MN` Manipur, `ML` Meghalaya, `MZ` Mizoram, `NL` Nagaland, `OR` / `OD` Odisha, `PY` Puducherry, `PB` Punjab, `RJ` Rajasthan, `SK` Sikkim, `TN` Tamil Nadu, `TG` / `TS` Telangana, `TR` Tripura, `UP` Uttar Pradesh, `UR` / `UT` Uttarakhand, `WB` West Bengal.
+- **Registrar codes:** `PN` Pune (Maharashtra), `TZ` Coimbatore (Tamil Nadu).
+- **Codes reported from 16 February 2026:** `DC` Delhi, `UW` Uttar Pradesh, `MR` Maharashtra, `ME` Maharashtra, `WR` West Bengal. Using one of these with an incorporation year before `2026` emits a warning rather than an error.
 
 ### Company type codes
 
@@ -119,26 +185,73 @@ Example: `L17110MH1973PLC019786`
 | `ULL` | Public unlimited company |
 | `ULT` | Private unlimited company |
 
-- If a CIN begins with `L` (listed) and has company type `PTC` or `OPC`, a **warning** is displayed asking you to verify the identifier.
-- Secondary sources disagree on `FLC`, `GAP`, and `GAT`; their labels are kept intentionally general pending confirmation against official records.
+Secondary sources disagree on `FLC`, `GAP`, and `GAT`; their labels are kept intentionally general pending confirmation against official MCA records.
 
-### LLPIN and foreign company numbers
+### What is NOT whitelisted
 
-- **LLPIN (`AAA-1234`):** 3 letters, a hyphen, and 4 digits. Identified as entity type `LLP`; listing, state, year, and company type are reported as `Not part of an LLPIN`.
-- **Missing hyphen (e.g. `AAA1234`):** Marked invalid with a suggested corrected form (`AAA-1234`).
-- **Foreign company registration numbers (e.g. `F01234`):** Detected as foreign company numbers and explicitly reported as not covered by this checker.
+- **NIC / industry codes (positions 2–6):** Only checked for 5 ASCII digits. The app does not maintain or claim a complete official NIC code whitelist.
+- **All-zero ROC numbers (`000000`):** Not rejected as an official rule; syntax only checks for 6 ASCII digits.
+- **Future years / cross-field hints:** Treated strictly as clearly labeled application-level plausibility warnings, not universal MCA rules.
 
-## Sources & Accuracy Notes
+### Reference sources
 
 - Format reference: [FalconEbiz — CIN number meaning, format, and state codes explained](https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html)
 - Official authority: [Ministry of Corporate Affairs (MCA)](https://www.mca.gov.in/)
 
 Rules were checked against secondary sources on 29 December 2026 rather than an official MCA specification. Always verify the 2026 state/registrar codes (`DC`, `UW`, `MR`, `ME`, `WR`) and the exact definitions of `FLC`, `GAP`, and `GAT` against official MCA documentation.
 
-## Privacy, Security & Limitations
+## Local Development, Testing & Deployment
 
-- **Format-only validation:** A valid result confirms structural compliance only—it does **not** verify that a company or LLP exists, is registered, or is currently active.
-- **No server or database:** There is no live MCA API integration, account system, or backend storage. All parsing happens locally in your browser.
-- **XSS-safe rendering:** User input is never injected as HTML (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and `eval` are not used).
-- **CSV export safety:** Exported cells are neutralized against spreadsheet formula injection.
-- **Unsupported identifiers:** Foreign company registration numbers (e.g. `F01234`) are recognized but cannot be decoded.
+### Prerequisites
+
+- Node.js 18+ and npm
+
+### Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Start the local dev server
+npm run dev
+
+# Run the Vitest unit test suite
+npm test
+
+# Type-check and build for production
+npm run build
+
+# Preview the production build locally
+npm run preview
+```
+
+### Deploying to Vercel
+
+The repository includes `vercel.json` configured for a static Vite single-page app.
+
+1. Push the repository to GitHub (or deploy directly via the Vercel CLI).
+2. Import the project in Vercel—it detects Vite automatically (`npm run build`, output directory `dist`).
+3. Deploy; no environment variables, secrets, or serverless functions are required.
+
+Or deploy directly from the terminal:
+
+```bash
+npx vercel --prod
+```
+
+## Known Limitations
+
+- **No official registry lookup:** Structural validation cannot confirm whether a CIN or LLPIN exists, belongs to a specific entity, or is currently active.
+- **Secondary-source lookup tables:** State/registrar codes (especially 2026 additions `DC`, `UW`, `MR`, `ME`, `WR`) and provisional company-type labels (`FLC`, `GAP`, `GAT`) should be cross-checked against official MCA documentation.
+- **Foreign company numbers:** Identifiers such as `F01234` are detected as foreign company numbers and explicitly reported as not decoded by this tool.
+- **No persistence:** Results live strictly in browser memory and clear when you refresh the page.
+
+## AI-Assisted Development & Verification
+
+This React port was built incrementally with AI assistance under a strict separation of concerns:
+
+- **Modular architecture:** Scaffolding (`vite.config.ts`, `tsconfig*`, design tokens), pure TypeScript validation engine (`src/validators/`, `src/constants/`, `src/utils/`), React UI components (`src/components/`, `src/App.tsx`), and documentation (`README.md`) were separated so business rules remain pure, framework-free, and straightforward to audit.
+- **Rule discipline:** Unsupported rules (such as inventing a complete NIC whitelist, rejecting all-zero ROC segments, or marking local regex matches as “MCA verified”) were explicitly excluded. Application-level plausibility checks are separated from syntax checks and labeled as warnings.
+- **Automated verification:** The validation engine and utilities are verified by Vitest in `src/validators/__tests__/validators.test.ts` (`27/27` tests passing), covering standard CINs, lowercase/whitespace normalization, blank-line numbering, duplicates, unknown state/company-type codes, future-year warnings, all-zero ROC/NIC inputs, strict LLPIN format and missing-hyphen suggestions, CSV formula-injection neutralization, and a 1,500-line chunked batch processing test with cancellation.
+- **Build & QA:** Type-checking and bundling pass cleanly (`npm run build` exits `0`), and `src/` has been audited for zero XSS sinks (`dangerouslySetInnerHTML`, `innerHTML`), zero claims of official MCA verification, and `registryVerified: false` on every result path.
+- **Human verification:** Run `npm test` and `npm run build` after any rule or lookup-table change, and verify edge cases against official [MCA documentation](https://www.mca.gov.in/).
