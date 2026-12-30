@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIN and LLPIN checker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to checker</a>
+
+  <div class="container">
+    <header class="site-header">
+      <h1>CIN and LLPIN checker</h1>
+      <p class="subtitle">Paste numbers to see what each one means.</p>
+    </header>
+
+    <main id="main-content">
+      <section class="card input-section" aria-labelledby="input-heading">
+        <div class="input-label-row">
+          <label id="input-heading" for="cin-input" class="input-label">
+            Paste CINs or LLPINs (one per line)
+          </label>
+          <span id="line-count" class="line-count" aria-live="polite">0 lines</span>
+        </div>
+
+        <textarea
+          id="cin-input"
+          class="cin-textarea"
+          rows="7"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          aria-describedby="privacy-note shortcut-hint"
+          placeholder="L17110MH1973PLC019786&#10;U72900MH2016PTC281055&#10;AAA-1234"
+        ></textarea>
+
+        <div class="button-row">
+          <button type="button" id="check-btn" class="btn btn-primary">
+            Check
+          </button>
+          <button type="button" id="example-btn" class="btn btn-secondary">
+            Try an example
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-ghost">
+            Clear
+          </button>
+          <span id="shortcut-hint" class="shortcut-hint">Ctrl + Enter or Cmd + Enter to check</span>
+        </div>
+
+        <p id="privacy-note" class="privacy-note">
+          Checks the format only. It does not confirm that a company exists. Your list stays in your browser.
+        </p>
+      </section>
+
+      <div id="stale-notice" class="notice notice-warning" role="status" aria-live="polite" hidden>
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M8.57 3.22 1.82 15.1A1.65 1.65 0 0 0 3.25 17.5h13.5a1.65 1.65 0 0 0 1.43-2.4L11.43 3.22a1.65 1.65 0 0 0-2.86 0ZM10 7.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75Zm0 7.25a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z" fill="currentColor"/>
+        </svg>
+        <span class="notice-text">Your list has changed since the last check. Results below are out of date.</span>
+        <button type="button" id="recheck-btn" class="btn btn-secondary btn-compact">Check again</button>
+      </div>
+
+      <section id="progress-section" class="card progress-section" aria-live="polite" hidden>
+        <div class="progress-header">
+          <span id="progress-label">Checking lines...</span>
+          <button type="button" id="cancel-btn" class="btn btn-ghost btn-compact">Stop</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section id="summary-section" class="summary-section" aria-label="Filter results" hidden>
+        <div class="filter-bar" role="group" aria-label="Result filters">
+          <button type="button" class="filter-btn" data-filter="total" aria-pressed="true">
+            <span class="filter-label">Total</span>
+            <span class="filter-count" id="count-total">0</span>
+          </button>
+          <button type="button" class="filter-btn filter-valid" data-filter="valid" aria-pressed="false">
+            <span class="filter-label">Valid</span>
+            <span class="filter-count" id="count-valid">0</span>
+          </button>
+          <button type="button" class="filter-btn filter-invalid" data-filter="invalid" aria-pressed="false">
+            <span class="filter-label">Invalid</span>
+            <span class="filter-count" id="count-invalid">0</span>
+          </button>
+          <button type="button" class="filter-btn filter-warning" data-filter="warnings" aria-pressed="false">
+            <span class="filter-label">Warnings</span>
+            <span class="filter-count" id="count-warnings">0</span>
+          </button>
+          <button type="button" class="filter-btn filter-duplicate" data-filter="duplicates" aria-pressed="false">
+            <span class="filter-label">Duplicates</span>
+            <span class="filter-count" id="count-duplicates">0</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="results-section" class="results-section" aria-labelledby="results-heading">
+        <div id="empty-state" class="card empty-state">
+          <h2 id="results-heading" class="empty-title">Ready to check your list</h2>
+          <p class="empty-text">
+            Paste one or more CINs or LLPINs in the box above and choose Check. You can also load a sample list to see how each part is explained.
+          </p>
+          <button type="button" id="empty-example-btn" class="btn btn-secondary">
+            Try an example
+          </button>
+        </div>
+
+        <div id="all-wrong-banner" class="notice notice-error" role="status" hidden>
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 1.75a8.25 8.25 0 1 0 0 16.5 8.25 8.25 0 0 0 0-16.5ZM7.28 6.22a.75.75 0 0 1 1.06 0L10 7.88l1.66-1.66a.75.75 0 1 1 1.06 1.06L11.06 8.94l1.66 1.66a.75.75 0 1 1-1.06 1.06L10 10l-1.66 1.66a.75.75 0 1 1-1.06-1.06l1.66-1.66-1.66-1.66a.75.75 0 0 1 0-1.06Z" fill="currentColor"/>
+          </svg>
+          <div class="notice-body">
+            <strong>None of the pasted numbers matched a valid format.</strong>
+            <p>
+              A CIN has 21 characters: L or U, 5 digits, 2-letter state code, 4-digit year, 3-letter company type, and 6 digits. Example:
+              <code class="mono-inline">L17110MH1973PLC019786</code>. An LLPIN has 3 letters, a hyphen, and 4 digits, such as <code class="mono-inline">AAA-1234</code>.
+            </p>
+          </div>
+        </div>
+
+        <div id="results-content" class="card results-card" hidden>
+          <div class="results-toolbar">
+            <p id="results-meta" class="results-meta" aria-live="polite"></p>
+            <button type="button" id="download-csv-btn" class="btn btn-secondary btn-compact">
+              Download CSV
+            </button>
+          </div>
+
+          <div id="filter-empty-state" class="filter-empty-state" hidden>
+            No items match the selected filter.
+          </div>
+
+          <div class="table-wrap" id="table-wrap">
+            <table class="results-table" id="results-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-line">Line</th>
+                  <th scope="col" class="col-number">Number</th>
+                  <th scope="col" class="col-status">Status</th>
+                  <th scope="col" class="col-type">Type</th>
+                  <th scope="col" class="col-listing">Listing</th>
+                  <th scope="col" class="col-state">State</th>
+                  <th scope="col" class="col-year">Year</th>
+                  <th scope="col" class="col-company-type">Company type</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="cards-list" id="results-cards" aria-label="Results list"></div>
+
+          <nav id="pagination" class="pagination" aria-label="Results pages" hidden>
+            <button type="button" id="prev-page-btn" class="btn btn-secondary btn-compact">
+              Previous
+            </button>
+            <span id="page-info" class="page-info"></span>
+            <button type="button" id="next-page-btn" class="btn btn-secondary btn-compact">
+              Next
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="card diagram-section" aria-labelledby="diagram-heading">
+        <h2 id="diagram-heading" class="section-heading">How a CIN is read</h2>
+        <p class="diagram-intro">
+          Every 21-character Corporate Identity Number has six parts. Example:
+          <code class="mono-inline">L17110MH1973PLC019786</code>
+        </p>
+
+        <div class="cin-diagram" role="list" aria-label="Six parts of a CIN">
+          <div class="cin-part" role="listitem">
+            <span class="cin-part-code">L</span>
+            <span class="cin-part-pos">Position 1</span>
+            <span class="cin-part-label">Listing</span>
+            <span class="cin-part-desc">L = Listed, U = Unlisted</span>
+          </div>
+          <div class="cin-part" role="listitem">
+            <span class="cin-part-code">17110</span>
+            <span class="cin-part-pos">Positions 2–6</span>
+            <span class="cin-part-label">Industry code</span>
+            <span class="cin-part-desc">5 digits</span>
+          </div>
+          <div class="cin-part" role="listitem">
+            <span class="cin-part-code">MH</span>
+            <span class="cin-part-pos">Positions 7–8</span>
+            <span class="cin-part-label">State / Registrar</span>
+            <span class="cin-part-desc">Maharashtra</span>
+          </div>
+          <div class="cin-part" role="listitem">
+            <span class="cin-part-code">1973</span>
+            <span class="cin-part-pos">Positions 9–12</span>
+            <span class="cin-part-label">Year</span>
+            <span class="cin-part-desc">Incorporation year</span>
+          </div>
+          <div class="cin-part" role="listitem">
+            <span class="cin-part-code">PLC</span>
+            <span class="cin-part-pos">Positions 13–15</span>
+            <span class="cin-part-label">Company type</span>
+            <span class="cin-part-desc">Public limited</span>
+          </div>
+          <div class="cin-part" role="listitem">
+            <span class="cin-part-code">019786</span>
+            <span class="cin-part-pos">Positions 16–21</span>
+            <span class="cin-part-label">Serial number</span>
+            <span class="cin-part-desc">6 digits</span>
+          </div>
+        </div>
+
+        <p class="llpin-note">
+          An <strong>LLPIN</strong> (Limited Liability Partnership Identification Number) has 3 letters, a hyphen, and 4 digits — for example, <code class="mono-inline">AAA-1234</code>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Format checks run locally in your browser. Nothing is sent to a server.</p>
+    </footer>
+  </div>
+
+  <script src="codes.js"></script>
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
