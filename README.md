@@ -27,8 +27,6 @@
   <a href="#local-development-testing--deployment"><strong>Quick Start</strong></a>
 </p>
 
-> **Live demo note:** The Vercel deployment at [cinchecker-one.vercel.app](https://cinchecker-one.vercel.app/) auto-updates from the `main` branch when changes are pushed.
-
 ---
 
 ## Overview & Scope
