@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cinchecker-one.vercel.app/"><strong>Live Demo</strong></a>
+  <a href="https://cin-checker-ivory.vercel.app/"><strong>Live Demo</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://github.com/PremBorde/CIN_Checker"><strong>Repository</strong></a>
   &nbsp;&middot;&nbsp;
